@@ -1,0 +1,13 @@
+@EndUserText.label : 'Domestic Sales Transactions (INR)'
+@AbapCatalog.enhancement.category : #NOT_EXTENSIBLE
+@AbapCatalog.tableCategory : #TRANSPARENT
+@AbapCatalog.deliveryClass : #A
+@AbapCatalog.dataMaintenance : #RESTRICTED
+define table zddomestic_sales {
+
+  key client : abap.clnt not null;
+  key vbeln  : zde_sales_doc not null;
+  erdat      : zde_sales_date;
+  amount_inr : zde_audit_amount;
+
+}

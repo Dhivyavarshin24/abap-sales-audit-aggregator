@@ -1,0 +1,71 @@
+CLASS zcl_sales_audits DEFINITION
+  PUBLIC
+  FINAL
+  CREATE PUBLIC.
+
+  PUBLIC SECTION.
+    INTERFACES if_oo_adt_classrun.
+
+ENDCLASS.
+
+
+
+CLASS zcl_sales_audits IMPLEMENTATION.
+
+  METHOD if_oo_adt_classrun~main.
+
+  DATA lt_domestic TYPE TABLE OF zddomestic_sales.
+  DATA lt_export   TYPE TABLE OF zdb_export_sales.
+
+  lt_domestic = VALUE #(
+    ( client     = sy-mandt
+      vbeln      = '500001'
+      erdat      = '20250620'
+      amount_inr = '15000.00' )
+
+    ( client     = sy-mandt
+      vbeln      = '500002'
+      erdat      = '20250621'
+      amount_inr = '22000.00' )
+  ).
+
+  INSERT zddomestic_sales FROM TABLE @lt_domestic.
+
+  lt_export = VALUE #(
+    ( client     = sy-mandt
+      vbeln      = '900001'
+      erdat      = '20250620'
+      amount_usd = '5000.00' )
+
+    ( client     = sy-mandt
+      vbeln      = '900002'
+      erdat      = '20250621'
+      amount_usd = '7500.00' )
+  ).
+
+  INSERT zdb_export_sales FROM TABLE @lt_export.
+
+  COMMIT WORK.
+
+  SELECT
+      vbeln,
+      erdat,
+      amount_inr AS amount,
+      'Local'    AS market_type
+    FROM zddomestic_sales
+
+  UNION ALL
+
+  SELECT
+      vbeln,
+      erdat,
+      amount_usd      AS amount,
+      'International' AS market_type
+    FROM zdb_export_sales
+
+  INTO TABLE @DATA(lt_final_audit).
+
+  out->write( lt_final_audit ).
+
+ENDMETHOD.
+ENDCLASS.
